@@ -56,10 +56,12 @@ class Report
   end
 
   def save
-    unless File.exist?(workdir)
-      FileUtils.cp_r(TMPDIR, workdir)
-    end
     stdout_str, status = Open3.capture2("magick", *magick_arguments)
+    unless status.success?
+      FileUtils.rm_f(output_file)
+      raise "magick failed (#{status})"
+    end
+
     save_json
     return stdout_str, status
   end

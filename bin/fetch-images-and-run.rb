@@ -50,8 +50,10 @@ File.open(File.join(TMPDIR, "capture.lock"), "a") do |lock|
       rep.save
 
       if level >= 7 || force
+        text = stdout_str.strip.sub(/\ALevel\s+\d+\s*\|\s*/i, "")
         mqttcon = Trompie::MMQTT.new
-        mqttcon.submit("camcontest/text", stdout_str.strip, retain: false, qos: 0)
+        mqttcon.submit("camcontest/level", level.to_s, retain: false, qos: 0)
+        mqttcon.submit("camcontest/text", text, retain: false, qos: 0)
         mqttcon.submit("camcontest/image", File.binread(rep.output_file), retain: false, qos: 0)
       end
       puts rep.output_file
